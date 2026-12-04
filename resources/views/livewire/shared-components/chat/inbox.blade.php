@@ -229,8 +229,9 @@
         </div>
     @else
         {{-- Daftar percakapan --}}
+        {{-- $data mencegah ReferenceError bila anak Alpine init sebelum scope root ada. --}}
         <aside class="min-h-0 w-full flex-col border-r border-gray-200 bg-white dark:border-white/10 dark:bg-gray-900 lg:flex lg:w-[21rem] lg:shrink-0"
-               :class="mobileOpen ? 'max-lg:hidden' : 'flex'"
+               :class="$data.mobileOpen ? 'max-lg:hidden' : 'flex'"
                aria-label="{{ __('Daftar percakapan') }}">
 
             <header class="flex h-14 shrink-0 items-center gap-3 border-b border-gray-200 px-4 dark:border-white/10">
@@ -339,7 +340,7 @@
         </aside>
 
         {{-- Percakapan --}}
-        <section class="min-h-0 min-w-0 flex-1 flex-col lg:flex" :class="mobileOpen ? 'flex' : 'max-lg:hidden'">
+        <section class="min-h-0 min-w-0 flex-1 flex-col lg:flex" :class="$data.mobileOpen ? 'flex' : 'max-lg:hidden'">
             @if(! $active)
                 <div class="flex flex-1 flex-col items-center justify-center px-8 text-center">
                     <x-lucide-message-square class="size-8 text-gray-300 dark:text-gray-600" />
