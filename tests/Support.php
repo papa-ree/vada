@@ -6,6 +6,7 @@ use Bale\Cms\Models\BaleUser;
 use Bale\Cms\Services\TenantManager;
 use Bale\Vada\Models\VadaChannel;
 use Bale\Wara\Events\WaraIncomingMessage;
+use Bale\Wara\Models\WaraSession;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -139,4 +140,18 @@ function vadaChannel(string $deviceId = 'dev-a', bool $active = true): VadaChann
         'device_id' => $deviceId,
         'is_active' => $active,
     ]);
+}
+
+/** @param array<string, mixed> $attributes */
+function vadaDevice(string $deviceId = 'dev-a', array $attributes = []): WaraSession
+{
+    return WaraSession::create(array_merge([
+        'device_id' => $deviceId,
+        'jid' => '628000000001@s.whatsapp.net',
+        'display_name' => 'Device Vada',
+        'is_present' => true,
+        'is_connected' => true,
+        'is_logged_in' => true,
+        'last_seen_at' => now(),
+    ], $attributes));
 }

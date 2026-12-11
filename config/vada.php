@@ -34,6 +34,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Nomor bantuan
+    |--------------------------------------------------------------------------
+    |
+    | Ditampilkan ke tenant saat device WhatsApp layanan tidak dapat dipakai,
+    | supaya admin tahu harus menghubungi siapa untuk pairing ulang.
+    |
+    */
+    'support_whatsapp' => env('VADA_SUPPORT_WHATSAPP', '6285126061182'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Batas pesan
     |--------------------------------------------------------------------------
     */

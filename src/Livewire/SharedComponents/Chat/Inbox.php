@@ -122,6 +122,12 @@ class Inbox extends Component
             return;
         }
 
+        if (! $this->deviceAvailable($channel)) {
+            $this->dispatch('toast', message: __('Nomor WhatsApp layanan sedang tidak tersedia.'), type: 'error');
+
+            return;
+        }
+
         $conversation = VadaConversation::findOrFail($this->conversationId);
 
         // Target balasan datang dari request: batasi ke percakapan ini dan
@@ -233,6 +239,12 @@ class Inbox extends Component
             return;
         }
 
+        if (! $this->deviceAvailable($channel)) {
+            $this->dispatch('toast', message: __('Nomor WhatsApp layanan sedang tidak tersedia.'), type: 'error');
+
+            return;
+        }
+
         try {
             Wara::revokeMessage(
                 $channel->device_id,
@@ -295,6 +307,8 @@ class Inbox extends Component
         TenantConnectionService::ensureAndGetConnection();
 
         $channel = $this->channel();
+        $device = $this->device($channel);
+        $available = $device?->isSendable() ?? false;
 
         $conversations = VadaConversation::query()
             ->with('latestMessage')
@@ -339,7 +353,10 @@ class Inbox extends Component
         // Web; percakapan aktif juga menjadi pemicu read receipt ke pelanggan.
         if ($active !== null && $active->unread_count > 0) {
             $active->forceFill(['unread_count' => 0])->save();
-            $this->sendReadReceipt($active, $channel);
+
+            if ($available) {
+                $this->sendReadReceipt($active, $channel);
+            }
         }
 
         $contexts = $active
@@ -348,7 +365,8 @@ class Inbox extends Component
 
         return view('vada::livewire.shared-components.chat.inbox', [
             'channel' => $channel,
-            'account' => $this->account($channel),
+            'account' => $this->account($channel, $device),
+            'available' => $available,
             'conversations' => $conversations,
             'active' => $active,
             'messages' => $messages,
@@ -362,20 +380,34 @@ class Inbox extends Component
      *
      * @return array{label: string, phone: string}|null
      */
-    protected function account(?VadaChannel $channel): ?array
+    protected function account(?VadaChannel $channel, ?WaraSession $device = null): ?array
     {
         if ($channel === null) {
             return null;
         }
 
-        $jid = WaraSession::query()
-            ->where('device_id', $channel->device_id)
-            ->value('jid');
-
         return [
             'label' => $channel->label ?: $channel->device_id,
-            'phone' => PhoneIndex::display($jid),
+            'phone' => PhoneIndex::display($device?->jid),
         ];
+    }
+
+    /** Device gateway yang ditugaskan ke kanal; null bila barisnya sudah hilang. */
+    protected function device(?VadaChannel $channel): ?WaraSession
+    {
+        if ($channel === null) {
+            return null;
+        }
+
+        return WaraSession::query()
+            ->where('device_id', $channel->device_id)
+            ->first();
+    }
+
+    /** Device bisa mengirim hanya bila hadir, terhubung, login, dan punya JID. */
+    protected function deviceAvailable(VadaChannel $channel): bool
+    {
+        return $this->device($channel)?->isSendable() ?? false;
     }
 
     /**

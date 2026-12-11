@@ -375,6 +375,27 @@
                     @endif
                 </header>
 
+                {{-- Riwayat tetap bisa dibaca; hanya aksi keluar yang dimatikan. --}}
+                @if(! ($available ?? true))
+                    <div class="flex shrink-0 items-start gap-3 border-b border-amber-100 bg-amber-50 px-4 py-3 dark:border-amber-800/40 dark:bg-amber-900/20" role="status">
+                        <x-lucide-triangle-alert class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[13px] font-medium text-amber-800 dark:text-amber-200">
+                                {{ __('Nomor WhatsApp layanan sedang tidak tersedia.') }}
+                            </p>
+                            <p class="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
+                                {{ __('Pesan tidak dapat dikirim sampai nomor layanan aktif kembali.') }}
+                                <a href="https://wa.me/{{ config('vada.support_whatsapp') }}"
+                                   target="_blank"
+                                   rel="noopener"
+                                   class="font-medium underline underline-offset-2 hover:text-amber-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:hover:text-amber-100">
+                                    {{ __('Hubungi bantuan') }}
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                @endif
+
                 <div wire:loading wire:target="selectConversation" class="min-h-0 flex-1 space-y-2 bg-gray-50 p-4 dark:bg-gray-950" aria-hidden="true">
                     @for($i = 0; $i < 6; $i++)
                         <div class="flex {{ $i % 2 === 0 ? 'justify-start' : 'justify-end' }}">
@@ -654,7 +675,11 @@
                 <form x-on:submit.prevent="send($el)"
                       class="flex shrink-0 items-end gap-2 border-t border-gray-200 bg-white px-2 py-2 dark:border-white/10 dark:bg-gray-900 sm:px-3">
                     <label for="vada-attachment"
-                           class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"
+                           @class([
+                               'flex size-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors focus-within:ring-2 focus-within:ring-purple-500 dark:text-gray-400',
+                               'hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/10 dark:hover:text-white' => $available ?? true,
+                               'cursor-not-allowed opacity-50' => ! ($available ?? true),
+                           ])
                            title="{{ __('Lampirkan berkas') }}">
                         <x-lucide-paperclip class="size-5" />
                         <span class="sr-only">{{ __('Lampirkan berkas') }}</span>
@@ -662,6 +687,7 @@
                                type="file"
                                wire:model="attachment"
                                accept=".jpg,.jpeg,.png,.webp,.ogg,.mp3,.pdf,.doc,.docx,.xls,.xlsx"
+                               @disabled(! ($available ?? true))
                                class="sr-only">
                     </label>
 
@@ -693,8 +719,9 @@
                             rows="1"
                             x-on:input="grow($el)"
                             x-on:keydown.enter="if (! $event.shiftKey) { $event.preventDefault(); if ($el.value.trim() !== '' || $wire.attachment) { $el.form.requestSubmit(); } }"
-                            placeholder="{{ __('Ketik pesan') }}"
-                            class="block max-h-36 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-[13px] text-gray-900 placeholder-gray-500 transition-colors scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent scrollbar-thumb-rounded-full focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/25 dark:scrollbar-thumb-gray-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 dark:placeholder-gray-400 dark:focus:bg-gray-900"></textarea>
+                            @disabled(! ($available ?? true))
+                            placeholder="{{ ($available ?? true) ? __('Ketik pesan') : __('Nomor layanan tidak tersedia') }}"
+                            class="block max-h-36 w-full resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-[13px] text-gray-900 placeholder-gray-500 transition-colors scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-transparent scrollbar-thumb-rounded-full focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/25 disabled:cursor-not-allowed disabled:opacity-60 dark:scrollbar-thumb-gray-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-100 dark:placeholder-gray-400 dark:focus:bg-gray-900"></textarea>
 
                         @error('reply')
                             <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
@@ -708,6 +735,7 @@
                     <button type="submit"
                             wire:loading.attr="disabled"
                             wire:target="attachment"
+                            @disabled(! ($available ?? true))
                             class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-purple-600 text-white transition-colors hover:bg-purple-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 dark:focus-visible:ring-offset-gray-900"
                             aria-label="{{ __('Kirim pesan') }}">
                         <x-lucide-send class="size-4.5" />
@@ -793,7 +821,7 @@
         </button>
 
         <button type="button" role="menuitem"
-                x-show="menu.revocable"
+                x-show="menu.revocable && {{ ($available ?? true) ? 'true' : 'false' }}"
                 x-on:click="menu.open = false; $wire.deleteMessageForEveryone(menu.id)"
                 class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13px] text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/20">
             <x-lucide-trash-2 class="size-4" aria-hidden="true" />

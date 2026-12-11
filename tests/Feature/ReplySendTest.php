@@ -42,6 +42,7 @@ function vadaInboxConversation(): VadaConversation
 it('mengirim teks dari parameter walau properti reply sudah dikosongkan', function () {
     $conn = vadaTenant();
     vadaChannel();
+    vadaDevice();
     $user = vadaInboxSession($conn);
     $conversation = vadaInboxConversation();
 
@@ -137,6 +138,7 @@ it('menolak pesan kosong tanpa lampiran', function () {
 it('menyimpan target balasan dari percakapan yang sama', function () {
     $conn = vadaTenant();
     vadaChannel();
+    vadaDevice();
     $user = vadaInboxSession($conn);
     $conversation = vadaInboxConversation();
 
@@ -162,6 +164,7 @@ it('menyimpan target balasan dari percakapan yang sama', function () {
 it('menolak target balasan dari percakapan lain', function () {
     $conn = vadaTenant();
     vadaChannel();
+    vadaDevice();
     $user = vadaInboxSession($conn);
     $conversation = vadaInboxConversation();
 

@@ -111,6 +111,7 @@ it('menghapus pesan untuk saya beserta berkasnya', function () {
 it('menarik pesan untuk semua lalu menyisakan tombstone tanpa isi', function () {
     $conn = vadaTenant();
     vadaChannel();
+    vadaDevice();
     $user = vadaDeleteSession($conn);
     $conversation = vadaDeleteConversation();
 
@@ -172,6 +173,7 @@ it('menolak tarik pesan masuk dan pesan dari percakapan lain', function () {
 it('menampilkan menu hapus dan tombstone setelah ditarik', function () {
     $conn = vadaTenant();
     vadaChannel();
+    vadaDevice();
     $user = vadaDeleteSession($conn);
     $conversation = vadaDeleteConversation();
     $message = vadaDeleteMessage($conversation);
